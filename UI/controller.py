@@ -17,3 +17,20 @@ class Controller:
         * Lista di Collegamenti che superano l'importo indicato come soglia
         """
         # TODO
+        treshold = self._view.importo_medio_minimo.value
+        try:
+            treshold = float(treshold)
+        except Exception as e:
+            self._view.show_alert('Inserisci un numero')
+            self._view.importo_medio_minimo.value = ''
+            self._view.update()
+            return
+        self._model.costruisci_grafo(treshold)
+        self._view.lista_visualizzazione.controls.clear()
+        self._view.lista_visualizzazione.controls.append(ft.Text(f" Numero di filiali presenti: {self._model.get_num_nodes()}"))
+        self._view.lista_visualizzazione.controls.append(ft.Text(f" Numero di collegamenti presenti: {self._model.get_num_edges()}"))
+        i = 0
+        for u,v,d in self._model.get_all_edges():
+            i += 1
+            self._view.lista_visualizzazione.controls.append(ft.Text(f"{i}) [{u} <-> {v}] -- Importo medio per bonifico: {d['totale'] / d['n']:.2f} €"))
+        self._view.update()
